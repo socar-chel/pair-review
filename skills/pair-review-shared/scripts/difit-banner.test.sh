@@ -23,14 +23,14 @@ printf 'a\nB\nc\nd\n' > f.txt; echo new > g.txt; git add .; git commit -qm one
 printf 'a\nB\nd\n' > f.txt; git add .; git commit -qm two
 git push -q origin feat/x
 # 클론 origin URL은 로컬 경로라 owner/name이 안 나온다 — 실제 형태로 바꾼다
-git remote set-url origin git@github.com:socar-inc/accounts-web.git
+git remote set-url origin git@github.com:acme/shop-web.git
 
 out=$(bash "$SC" --port 5120 --base origin/develop --summary "포트 배정 파일 지원")
 echo "== 기본 =="
 check "헤더에 URL"        "| 🔍 difit | http://localhost:5120 |" "$(printf '%s\n' "$out" | head -1)"
 check "작업 요약"         "| 작업 | 포트 배정 파일 지원 |" "$(line "$out" 작업)"
 check "요약 없으면 첫 커밋 제목" "| 작업 | one |" "$(line "$(bash "$SC" --port 5120 --base origin/develop)" 작업)"
-check "리포 owner/name"   "| 리포 | \`socar-inc/accounts-web\` |" "$(line "$out" 리포)"
+check "리포 owner/name"   "| 리포 | \`acme/shop-web\` |" "$(line "$out" 리포)"
 check "브랜치 → base"     "| 브랜치 | \`feat/x\` → \`origin/develop\` |" "$(line "$out" 브랜치)"
 check "변경량"            "| 변경 | 2 files · +3 −2 · 2 commits |" "$(line "$out" 변경)"
 check "시드 없으면 전부 0" "| 시드 | 🔴 0 · 🟡 0 · 🟢 0 |" "$(line "$out" 시드)"
@@ -51,7 +51,7 @@ check "gh 없으면 번호만"  "| PR | #42 |" "$(line "$(PATH=/usr/bin:/bin bas
 
 echo "== 워크트리 · 변경 없음 · detached =="
 git worktree add -q "$T/w-wt" -b feat/y origin/develop 2>/dev/null
-check "워크트리 줄 없음(리포만)" "| 리포 | \`socar-inc/accounts-web\` |" "$(cd "$T/w-wt" && line "$(bash "$SC" --port 5121 --base origin/develop)" 리포)"
+check "워크트리 줄 없음(리포만)" "| 리포 | \`acme/shop-web\` |" "$(cd "$T/w-wt" && line "$(bash "$SC" --port 5121 --base origin/develop)" 리포)"
 check "변경 없음은 0"      "| 변경 | 0 files · +0 −0 · 0 commits |" "$(cd "$T/w-wt" && line "$(bash "$SC" --port 5121 --base origin/develop)" 변경)"
 check "커밋 없으면 요약 —"  "| 작업 | — |" "$(cd "$T/w-wt" && line "$(bash "$SC" --port 5121 --base origin/develop)" 작업)"
 git worktree add -q --detach "$T/w-pr" origin/feat/x 2>/dev/null

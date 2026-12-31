@@ -39,13 +39,13 @@ test('옛 줄이 더는 + 줄이 아니면 이후 첫 + 줄, 없으면 파일 �
 test('스레드를 comment-imports 페이로드로 바꾸고 답글은 인용으로 잇는다', () => {
   const threads = [
     { id: 't1', filePath: 'a.md', position: { side: 'new', line: 22 },
-      messages: [{ author: 'claude', body: '논의 필요 — X' }, { author: 'chel', body: '반영\n부탁' }] },
+      messages: [{ author: 'claude', body: '논의 필요 — X' }, { author: 'user', body: '반영\n부탁' }] },
     { filePath: 'zzz.md', position: { side: 'new', line: 1 }, messages: [{ author: 'claude', body: 'orphan' }] },
   ];
   const out = carry(threads, addedLinesByFile(diff));
   assert.deepEqual(out, [{
     type: 'thread', author: 'claude', filePath: 'a.md', position: { side: 'new', line: 23 },
-    body: '논의 필요 — X\n\n> chel: 반영\n> 부탁',
+    body: '논의 필요 — X\n\n> user: 반영\n> 부탁',
   }]);
 });
 
