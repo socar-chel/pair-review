@@ -30,12 +30,16 @@ compatibility: Claude Code. git, gh, Node ≥ 21 (npx difit)
 
 질문에 답하고 문제를 찾으려면 diff만으로 부족하다 — 호출부·테스트·이전 커밋을 읽어야 하므로 **로컬
 체크아웃이 필수**다. 지금 작업 중인 브랜치를 건드리지 않게 워크트리로 받는다.
+명령은 한 줄씩 실행하고, 실패하면 다음 줄로 넘어가지 않는다.
 
 ```bash
 # PR 번호·URL
-git worktree add ../<repo>-pr<n> -b pr-<n>-review && cd ../<repo>-pr<n> && gh pr checkout <n>
+git worktree add ../<repo>-pr<n> -b pr-<n>-review
+cd ../<repo>-pr<n>
+gh pr checkout <n>
 # 브랜치명
-git fetch origin <branch> && git worktree add ../<repo>-<branch> origin/<branch>
+git fetch origin <branch>
+git worktree add ../<repo>-<branch> origin/<branch>
 ```
 
 base는 PR의 base 브랜치(`gh pr view <n> --json baseRefName -q .baseRefName`)다. `origin/<base>`로 정규화한다.
