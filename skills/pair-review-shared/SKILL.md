@@ -92,8 +92,8 @@ bash <scripts>/difit-banner.sh --port <포트> --base origin/<base> --summary "<
 | 🔍 difit | http://localhost:5120 |
 | --- | --- |
 | 작업 | 면허 등록 화면을 웹뷰 back/X 판정에 맞춘다 |
-| 리포 | `socar-inc/accounts-web` |
-| 브랜치 | `feat/NEWACC-1549-license` → `origin/develop` |
+| 리포 | `acme/shop-web` |
+| 브랜치 | `feat/SHOP-123-coupon` → `origin/develop` |
 | 변경 | 12 files · +340 −88 · 3 commits |
 | 시드 | 🔴 1 · 🟡 3 · 🟢 2 |
 

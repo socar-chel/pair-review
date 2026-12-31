@@ -11,21 +11,21 @@ check(){ [ "$2" = "$3" ] && ok "$1" || bad "$1" "$2" "$3"; }
 
 # origin 이름만 다른 임시 레포 두 개
 mkrepo() { mkdir -p "$T/$1"; git -C "$T/$1" init -q; git -C "$T/$1" remote add origin "https://github.com/x/$2.git"; }
-mkrepo a korea-by-car
+mkrepo a shop-web
 mkrepo b some-other-repo
 
 expect_hash() { local s; s=$(printf '%s' "$1" | cksum | awk '{print $1}'); echo $(( 5100 + (s % 80) * 10 )); }
 
 echo "== 배정 파일 없음 → 해시 =="
-check "korea-by-car 해시"      "$(expect_hash korea-by-car)"    "$(cd "$T/a" && DIFIT_PORTS_FILE=/nonexistent bash "$SC")"
-check "스택 +2"                "$(( $(expect_hash korea-by-car) + 2 ))" "$(cd "$T/a" && DIFIT_PORTS_FILE=/nonexistent bash "$SC" 2)"
+check "shop-web 해시"      "$(expect_hash shop-web)"    "$(cd "$T/a" && DIFIT_PORTS_FILE=/nonexistent bash "$SC")"
+check "스택 +2"                "$(( $(expect_hash shop-web) + 2 ))" "$(cd "$T/a" && DIFIT_PORTS_FILE=/nonexistent bash "$SC" 2)"
 
 echo "== 배정 파일 있음 =="
 cat > "$T/ports" <<'P'
 # 주석
-korea-by-car = 5500
+shop-web = 5500
   dotfiles=5800
-korea-by-car=5510
+shop-web=5510
 bad-line
 notnum=abc
 P
@@ -35,7 +35,7 @@ check "미배정 레포는 해시 폴백"            "$(expect_hash some-other-r
 check "숫자 아닌 값은 무시 → 해시"         "$(expect_hash notnum)" "$(mkrepo c notnum >/dev/null; cd "$T/c" && DIFIT_PORTS_FILE="$T/ports" bash "$SC")"
 
 echo "== XDG 기본 경로 =="
-mkdir -p "$T/xdg/pair-review"; echo "korea-by-car=5500" > "$T/xdg/pair-review/ports"
+mkdir -p "$T/xdg/pair-review"; echo "shop-web=5500" > "$T/xdg/pair-review/ports"
 check "XDG_CONFIG_HOME 경로를 읽는다" "5500" "$(cd "$T/a" && env -u DIFIT_PORTS_FILE XDG_CONFIG_HOME="$T/xdg" bash "$SC")"
 
 echo; echo "통과 $pass · 실패 $fail"; [ "$fail" -eq 0 ]
