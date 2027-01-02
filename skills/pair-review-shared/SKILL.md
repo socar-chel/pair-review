@@ -147,31 +147,41 @@ A는 문서 속 복구 명령의 스코프 오류를, B는 빠진 테스트를 �
 
 ### 트랙 A — `/code-review`
 
-`/code-review <effort> <range>` — effort 기본 `medium`(확신 높은 것만 — 시드는 적고 맞아야 한다), range는
+`/code-review <effort> <range>` — effort 기본 `medium`. `low`가 가장 확신 높은 것만 내고, `medium`부터 `max`로 갈수록 넓게
+찾는다. 오탐은 아래 반박 패스가 거른다. range는
 `origin/<base>...HEAD`(`pair-review`) 또는 PR 번호(`pair-review-pr`). 결과는 findings 목록 — 항목마다 `file`·`line`·
-`summary`·`failure_scenario`·`category`. 하네스에 따라 두 모양으로 돈다:
+`summary`·`failure_scenario`, 그리고 심각도(Important · Pre-existing · Nit). 하네스에 따라 두 모양으로 돈다:
 
 | 하네스 | 동작 | 할 일 |
 | --- | --- | --- |
 | 터미널 | 백그라운드 포크 — 별도 문맥에서 돌고 findings가 알림으로 온다 | 트랙 B를 먼저 하고 알림을 기다린다 |
-| 데스크톱 앱(Agent SDK) | **인라인** — 리뷰 지시문이 이 문맥에 들어오고 이 에이전트가 직접 수행한다 | 그 자리에서 수행. 트랙 B와 같은 판단 주체라 **독립성이 없다** — 아래 반박 패스가 유일한 오탐 필터다 |
+| 데스크톱 앱(Agent SDK) | **인라인** — 리뷰 지시문이 이 문맥에 들어오고 이 에이전트가 직접 수행한다 | 그 자리에서 수행. 트랙 B와 같은 판단 주체라 **독립성이 없다** — 아래 반박 패스로 거르고, 독립된 눈이 필요하면 앞 결론을 주지 않은 새 서브에이전트에 맡긴다 |
 
-신호등은 `category`로 기계 매핑하지 않는다 — 두 findings가 다 `correctness`였는데 문서 결함이라 🟡가 맞았다.
-**`failure_scenario`가 머지되면 안 되는 수준이면 🔴, 아니면 🟡.** 본문: `summary` 첫 문장 → `failure_scenario` 문단 →
+심각도는 신호등의 출발점이지 그대로 옮기는 값이 아니다. **`failure_scenario`가 머지되면 안 되는 수준이면 🔴, 아니면 🟡** —
+Important여도 문서 결함이면 🟡다. Pre-existing은 이번 변경이 만든 것이 아니므로 시드하지 않고 채팅으로 전한다.
+
+**팀 규칙 위반은 안 나올 수 있다.** `CLAUDE.md` 규칙 위반은 Nit으로 분류되고, Opus 5.5 이상과 Fable은 `max`가 아니면 Nit과
+Pre-existing을 기본으로 숨긴다. 그래서 팀 규칙은 트랙 B에서 직접 대조한다. `--include-nits`를 붙이면 보이지만 사소한 지적이
+함께 늘어 시드 상한을 먼저 채운다.
+
+스레드 본문: `summary` 첫 문장 → `failure_scenario` 문단 →
 마지막 줄 `출처: /code-review <effort>`.
 
 ### 트랙 B — standards sources
 
 있는 것만, 이 순서로 읽고 그 기준으로 diff를 검토한다:
 
-1. `<repo>/REVIEW.md` — 팀의 리뷰 전용 기준(Claude Code 호스티드 Code Review와 같은 파일)
+1. `<repo>/REVIEW.md` — 팀의 리뷰 전용 기준. 트랙 A도 **원격 기본 브랜치**의 이 파일을 읽는다(Claude Code v2.1.333부터).
+   이번 브랜치와 기본 브랜치의 내용이 같고 트랙 A가 그 버전 이상에서 돌았을 때만 건너뛰고, 아니면 여기서 읽는다
 2. `<repo>/CONTRIBUTING.md`
 3. `bash <scripts>/difit-checklist.sh` — 배정 파일 `~/.config/pair-review/checklist`(또는 `$XDG_CONFIG_HOME/pair-review/checklist`,
    `DIFIT_CHECKLIST_FILE`)에 한 줄당 경로 하나. 개인 체크리스트를 여기서 잇는다. 없으면(rc 3) 묻지 않고 건너뛴다 —
    `browser`와 달리 선택 사항이다. 적힌 파일이 없으면(rc 4) 배정 파일을 고치라고 알린다.
+4. 팀 규칙 — `CLAUDE.md`와 `.claude/rules/`. 세션이 이미 읽은 것은 다시 열지 않고 diff와 대조만 한다. `paths:`가 붙은 규칙은
+   맞는 파일을 다룰 때만, 하위 폴더의 `CLAUDE.md`는 그 폴더의 파일을 열 때만 로드된다. `git diff`만 읽으면 둘 다 빠지므로
+   바뀐 파일에 걸리는 것이 있으면 연다.
 
-하나도 없으면 모델 판단으로 검토한다 — 이 트랙이 비는 것이지 셀프리뷰가 비는 것이 아니다. 팀 룰이 `CLAUDE.md`·
-`.claude/rules/`에 있으면 여기서 다시 읽지 않는다 — 세션이 이미 로드했고 트랙 A(`/code-review`)도 그것을 읽는다.
+하나도 없으면 모델 판단으로 검토한다 — 이 트랙이 비는 것이지 셀프리뷰가 비는 것이 아니다.
 
 - **스펙 축** — 호출 측이 `--spec <파일|URL>`을 넘겼을 때만(`--spec pr`이면 PR 본문 — `gh pr view [<n>] --json body -q .body`, 번호가 없으면 현재 브랜치의 PR): 스펙이 요구한 것 중 빠진 것 · 요구하지 않은 것(scope creep) ·
   구현이 어긋난 것. 없으면 "스펙 없음"으로 건너뛴다(묻지 않는다). 기준 대조와 스펙 대조는 **합치지 않고 나란히** 보고한다 —
@@ -301,5 +311,6 @@ node <scripts>/pending-threads.mjs < threads.json      # {id, filePath, line, qu
 1. `agent-browser --session "$AGENT_BROWSER_SESSION" close` — **창이 살아 있을 때만.** 창이 이미 사라진 세션에
    부르면 데몬이 응답을 못 받아 무한 대기한다. 그때는 `kill $(cat ~/.agent-browser/<세션>.pid)`.
 2. 생존 확인으로 그 세션에 다른 명령(`get cdp-url` 등)을 보내지 않는다 — 조회조차 브라우저를 되살린다.
-   프로세스로만 본다: `pgrep -f agent-browser-chrome`.
+   닫기 전에 `cat ~/.agent-browser/<세션>.pid`로 데몬 pid를 적어 두고,
+   닫은 뒤 `ps -p <pid>`가 비었는지 본다. 이름으로 찾으면 다른 세션의 창이 섞인다.
 3. `close`는 현재 세션만 닫는다. 스택으로 여러 세션을 띄웠으면 세션별로.
